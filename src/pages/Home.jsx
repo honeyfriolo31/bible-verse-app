@@ -7,11 +7,26 @@ import Header from "../components/Header";
 
 export default function Home() {
   const [activeCategory, setActiveCategory] = useState(null);
+  const [activeSub, setActiveSub] = useState(null);
   const [search, setSearch] = useState("");
+
+  // Called when a subcategory is clicked in the sidebar
+  const handleSidebarSelect = (catId, subId) => {
+    setActiveCategory(catId);
+    setActiveSub(subId);
+  };
 
   const selectedCat = categories.find((c) => c.id === activeCategory);
 
-  // Flat search across all verses
+  // If a subcategory is active, show only that subcategory's verses
+  // Otherwise show all subcategories in the selected category
+  const subcategoriesToShow = selectedCat
+    ? activeSub
+      ? selectedCat.subcategories.filter((s) => s.id === activeSub)
+      : selectedCat.subcategories
+    : [];
+
+  // Search across all verses
   const searchResults = search.trim()
     ? categories.flatMap((cat) =>
         cat.subcategories.flatMap((sub) =>
@@ -32,6 +47,7 @@ export default function Home() {
       <Header onSearch={setSearch} />
 
       <main className="max-w-5xl mx-auto px-4 py-8">
+
         {/* Search Results */}
         {search.trim() && (
           <div>
@@ -55,12 +71,19 @@ export default function Home() {
           </div>
         )}
 
-        {/* Normal Browse View */}
+        {/* Browse View */}
         {!search.trim() && (
           <div className="flex gap-8">
-            <Sidebar activeId={activeCategory} onSelect={setActiveCategory} />
+
+            <Sidebar
+              activeId={activeCategory}
+              activeSub={activeSub}
+              onSelect={handleSidebarSelect}
+            />
 
             <div className="flex-1">
+
+              {/* Landing — no category selected yet */}
               {!activeCategory && (
                 <>
                   <h2 className="font-serif text-2xl text-navy mb-6">
@@ -71,27 +94,50 @@ export default function Home() {
                       <CategoryCard
                         key={cat.id}
                         category={cat}
-                        onClick={setActiveCategory}
+                        onClick={(id) => {
+                          setActiveCategory(id);
+                          setActiveSub(null);
+                        }}
                       />
                     ))}
                   </div>
                 </>
               )}
 
+              {/* Category / Subcategory View */}
               {selectedCat && (
                 <div>
-                  <button
-                    onClick={() => setActiveCategory(null)}
-                    className="text-sm text-gold hover:underline mb-4 inline-block"
-                  >
-                    ← Back to Categories
-                  </button>
+                  <div className="flex items-center gap-3 mb-6">
+                    <button
+                      onClick={() => {
+                        setActiveCategory(null);
+                        setActiveSub(null);
+                      }}
+                      className="text-sm text-gold hover:underline"
+                    >
+                      ← Back
+                    </button>
+                    {activeSub && (
+                      <>
+                        <span className="text-gray-300">/</span>
+                        <button
+                          onClick={() => setActiveSub(null)}
+                          className="text-sm text-gold hover:underline"
+                        >
+                          All in {selectedCat.title}
+                        </button>
+                      </>
+                    )}
+                  </div>
+
                   <h2 className="font-serif text-3xl text-navy mb-2">
                     {selectedCat.icon} {selectedCat.title}
                   </h2>
-                  <p className="text-gray-500 text-sm mb-6">{selectedCat.description}</p>
+                  <p className="text-gray-500 text-sm mb-6">
+                    {selectedCat.description}
+                  </p>
 
-                  {selectedCat.subcategories.map((sub) => (
+                  {subcategoriesToShow.map((sub) => (
                     <div key={sub.id} className="mb-8">
                       <h3 className="font-serif text-xl font-semibold text-navy border-b border-gold pb-1 mb-4">
                         {sub.name}
@@ -105,9 +151,11 @@ export default function Home() {
                   ))}
                 </div>
               )}
+
             </div>
           </div>
         )}
+
       </main>
     </div>
   );

@@ -5,7 +5,7 @@ export default function VerseCard({ reference, text }) {
   };
 
   return (
-    <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow">
+    <div className=" bg-white border border-gray-100 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow">
       <p className="font-serif text-base text-gray-700 italic leading-relaxed mb-3">
         "{text}"
       </p>
